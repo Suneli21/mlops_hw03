@@ -1,0 +1,14 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nimbusdesk-app
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: NimbusDesk
+      APP_VERSION: "0.1.0"
+      APP_ENV: docker
+      LOG_LEVEL: INFO
+    restart: unless-stopped
