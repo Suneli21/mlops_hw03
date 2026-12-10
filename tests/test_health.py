@@ -15,7 +15,11 @@ def test_readiness():
     response = client.get("/health/ready")
 
     assert response.status_code == 200
-    assert response.json() == {"status": "ready"}
+
+    data = response.json()
+
+    assert data["status"] == "ready"
+    assert data["dependencies"] == {"database": True, "qdrant": True}
 
 
 def test_health():

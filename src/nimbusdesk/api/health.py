@@ -1,5 +1,8 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, status
+from fastapi.responses import JSONResponse
 from nimbusdesk.core.config import get_settings
+from nimbusdesk.infrastructure.database import check_database
+from nimbusdesk.infrastructure.vector_store import check_qdrant
 
 router = APIRouter(tags=["Health"])
 
@@ -11,7 +14,31 @@ async def liveness():
 
 @router.get("/health/ready")
 async def readiness():
-    return {"status": "ready"}
+    checks = {
+        "database": False,
+        "qdrant": False,
+    }
+
+    try:
+        checks["database"] = await check_database()
+    except Exception:
+        pass
+
+    try:
+        checks["qdrant"] = await check_qdrant()
+    except Exception:
+        pass
+
+    is_ready = all(checks.values())
+    response = {
+        "status": "ready" if is_ready else "not_ready",
+        "dependencies": checks,
+    }
+
+    return JSONResponse(
+        content=response,
+        status_code=(status.HTTP_200_OK if is_ready else status.HTTP_503_SERVICE_UNAVAILABLE),
+    )
 
 
 @router.get("/health")
