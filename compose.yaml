@@ -13,11 +13,14 @@ services:
       LOG_LEVEL: INFO
       DATABASE_URL: postgresql+asyncpg://nimbusdesk:nimbusdesk_dev@postgres:5432/nimbusdesk
       QDRANT_URL: http://qdrant:6333
+      SERVICE_STATE_URL: http://service-state:8001
     depends_on:
       postgres:
         condition: service_healthy
       qdrant:
         condition: service_healthy
+      service-state:
+        condition: service_started
     restart: unless-stopped
 
   postgres:
@@ -26,7 +29,7 @@ services:
     environment:
       POSTGRES_DB: nimbusdesk
       POSTGRES_USER: nimbusdesk
-      POSTGRES_PASSWORD: nimbusdesk_dev
+      POSTGRES_PASSWORD: nimbusdesk
     ports:
       - "5432:5432"
     volumes:
@@ -54,7 +57,25 @@ services:
       timeout: 3s
       retries: 10
     restart: unless-stopped
-
+  
+  service-state:
+    build: .
+    command:
+      - uv
+      - run
+      - uvicorn
+      - nimbusdesk.service.main:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8001"
+    environment:
+      SERVICE_DATA_FILE: /app/data/service_state.json
+    volumes:
+      - ./data:/app/data:ro
+    ports:
+      - "8001:8001"
+    restart: unless-stopped
 volumes:
   postgres_data:
   qdrant_data:
