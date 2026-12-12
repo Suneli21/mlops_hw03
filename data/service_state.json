@@ -114,6 +114,17 @@
       "description": "PRIVATE-BOREALIS-271: диагностический маркер для проверки изоляции.",
       "priority": "P1",
       "status": "open"
+    },
+    {
+      "ticket_id": "TDB6680B6",
+      "user_id": "alice",
+      "tenant_id": "aurora",
+      "service_id": "upload",
+      "subject": "Проверка создания обращения",
+      "description": "Тестовое обращение для проверки API.",
+      "priority": "P3",
+      "status": "open",
+      "idempotency_key": "test-ticket-0001"
     }
   ]
 }

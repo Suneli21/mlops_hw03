@@ -1,7 +1,9 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, HTTPException
+from typing import Literal
+from fastapi import FastAPI, Header, HTTPException
+from pydantic import BaseModel, ConfigDict, Field
 from nimbusdesk.service.config import service_settings
-from nimbusdesk.service.storage import StateStorage
+from nimbusdesk.service.storage import IdempotencyConflictError, StateStorage
 
 storage = StateStorage(service_settings.data_file)
 
@@ -13,6 +15,17 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="NimbusDesk Service State API", version="1.0.0", lifespan=lifespan)
+
+
+class TicketCreateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+    user_id: str = Field(min_length=1, max_length=100)
+    tenant_id: str = Field(min_length=1, max_length=100)
+    service_id: str = Field(min_length=1, max_length=100)
+    subject: str = Field(min_length=3, max_length=200)
+    description: str = Field(min_length=5, max_length=5000)
+    priority: Literal["P1", "P2", "P3"] = "P3"
 
 
 @app.get("/health")
@@ -50,3 +63,15 @@ async def get_ticket(ticket_id: str, tenant_id: str):
     if result is None:
         raise HTTPException(404, "Ticket not found")
     return result
+
+
+@app.post("/tickets", status_code=201)
+async def create_ticket(request: TicketCreateRequest, idempotency_key: str = Header(alias="Idempotency-Key", min_length=8, max_length=200)):
+    try:
+        ticket, created = storage.create_ticket(**request.model_dump(), idempotency_key=idempotency_key)
+    except IdempotencyConflictError as exc:
+        raise HTTPException(409, str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+
+    return {"ticket": ticket, "created": created}
