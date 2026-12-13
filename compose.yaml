@@ -3,6 +3,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     container_name: nimbusdesk-app
     ports:
       - "8000:8000"
@@ -14,10 +16,10 @@ services:
       DATABASE_URL: postgresql+asyncpg://nimbusdesk:nimbusdesk@postgres:5432/nimbusdesk
       QDRANT_URL: http://qdrant:6333
       SERVICE_STATE_URL: http://service-state:8001
-      LLM_BASE_URL: ${LLM_BASE_URL:-https://openrouter.ai/api/v1}
-      LLM_API_KEY: ${LLM_API_KEY:?Set LLM_API_KEY in .env}
-      LLM_MODEL: ${LLM_MODEL:-openai/gpt-oss-20b}
-      LLM_TIMEOUT: ${LLM_TIMEOUT:-60}
+      LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      LLM_API_KEY: ${LLM_API_KEY:-ollama}
+      LLM_MODEL: ${LLM_MODEL:-qwen2.5:14b}
+      LLM_TIMEOUT: ${LLM_TIMEOUT:-300}
       LLM_MAX_RETRIES: ${LLM_MAX_RETRIES:-2}
       LLM_TEMPERATURE: ${LLM_TEMPERATURE:-0}
       LLM_MAX_OUTPUT_TOKENS: ${LLM_MAX_OUTPUT_TOKENS:-1200}
@@ -91,6 +93,8 @@ services:
   phoenix:
     image: arizephoenix/phoenix:latest
     container_name: nimbusdesk-phoenix
+    environment:
+      PHOENIX_ENABLE_AUTH: "false"
     ports:
       - "6006:6006"
       - "4317:4317"

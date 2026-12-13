@@ -72,8 +72,8 @@ class AgentOrchestrator:
                 try:
                     response = await self.llm.complete(messages=messages, tools=TOOL_DEFINITIONS)
                 except LLMError as exc:
-                    logger.warning("LLM request failed: %s", exc)
-                    raise AgentError("The assistant is temporarily unavailable") from exc
+                    logger.error("LLM request failed: %r", exc)
+                    raise AgentError(f"The assistant is temporarily unavailable: {exc}") from exc
 
                 content = response.get("content")
                 tool_calls = response.get("tool_calls") or []
