@@ -38,3 +38,10 @@ class ProposeTicketInput(StrictToolInput):
         pattern=r"^[a-zA-Z0-9_-]+$",
     )
     priority: str = Field(pattern=r"^P[1-4]$")
+
+class RememberFactInput(StrictToolInput):
+    content: str = Field(min_length=3, max_length=2000)
+
+
+class RecallMemoryInput(StrictToolInput):
+    query: str = Field(min_length=2, max_length=500)

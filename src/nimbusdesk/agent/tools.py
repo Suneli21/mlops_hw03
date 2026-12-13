@@ -7,8 +7,11 @@ from nimbusdesk.agent.tool_schemas import (
     GetServiceStatusInput,
     GetTicketInput,
     ProposeTicketInput,
+    RecallMemoryInput,
+    RememberFactInput,
     SearchKnowledgeInput,
 )
+from nimbusdesk.infrastructure.tracing import get_tracer
 from nimbusdesk.rag.schemas import AccessContext
 from nimbusdesk.rag.vector_store import KnowledgeVectorStore
 
@@ -57,6 +60,22 @@ TOOL_DEFINITIONS = [
             "parameters": ProposeTicketInput.model_json_schema(),
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "remember_fact",
+            "description": "Save a long-term fact about the user (e.g. preferred OS, environment). Use only when the user explicitly asks to remember something.",
+            "parameters": RememberFactInput.model_json_schema(),
+        },
+    },
+    {
+        "type": "function",
+        "function": {
+            "name": "recall_memory",
+            "description": "Retrieve facts previously remembered about the user relevant to the query.",
+            "parameters": RecallMemoryInput.model_json_schema(),
+        },
+    },
 ]
 
 
@@ -65,51 +84,64 @@ class ToolExecutionError(RuntimeError):
 
 
 class ToolRegistry:
-    def __init__(self, vector_store: KnowledgeVectorStore, service_state: Any, proposal_service: Any) -> None:
+    def __init__(self, vector_store: KnowledgeVectorStore, service_state: Any, proposal_service: Any, memory_service: Any) -> None:
         self.vector_store = vector_store
         self.service_state = service_state
         self.proposal_service = proposal_service
-
+        self.memory_service = memory_service
         self.schemas = {
             "search_knowledge": SearchKnowledgeInput,
             "get_account": GetAccountInput,
             "get_service_status": GetServiceStatusInput,
             "get_ticket": GetTicketInput,
             "propose_ticket": ProposeTicketInput,
+            "remember_fact": RememberFactInput,
+            "recall_memory": RecallMemoryInput,
         }
 
     async def execute(self, name: str, raw_arguments: str, access: AccessContext) -> dict[str, Any]:
         schema = self.schemas.get(name)
-
         if schema is None:
             raise ToolExecutionError("Tool is not allowed")
-
         try:
             arguments = schema.model_validate_json(raw_arguments)
         except (ValidationError, ValueError) as exc:
             raise ToolExecutionError("Invalid tool arguments") from exc
 
-        if name == "search_knowledge":
-            results = await self.vector_store.search(query=arguments.query, access=access)
+        tracer = get_tracer()
+        with tracer.start_as_current_span(f"tool.{name}") as span:
+            span.set_attribute("tool.name", name)
+            span.set_attribute("tool.user_id", access.user_id)
+            span.set_attribute("tool.tenant_id", access.tenant_id)
 
-            return {"results": [item.model_dump() for item in results]}
+            if name == "search_knowledge":
+                results = await self.vector_store.search(query=arguments.query, access=access)
+                payload = {"results": [item.model_dump() for item in results]}
+                span.set_attribute("tool.results_count", len(results))
+                return payload
 
-        if name == "get_account":
-            return await self.service_state.get_account(access)
+            if name == "get_account":
+                return await self.service_state.get_account(access)
 
-        if name == "get_service_status":
-            return await self.service_state.get_service_status(service_id=arguments.service_id, access=access)
+            if name == "get_service_status":
+                return await self.service_state.get_service_status(service_id=arguments.service_id, access=access)
 
-        if name == "get_ticket":
-            return await self.service_state.get_ticket(ticket_id=arguments.ticket_id, access=access)
+            if name == "get_ticket":
+                return await self.service_state.get_ticket(ticket_id=arguments.ticket_id, access=access)
 
-        if name == "propose_ticket":
-            return await self.proposal_service.create_proposal(
-                subject=arguments.subject,
-                description=arguments.description,
-                service_id=arguments.service_id,
-                priority=arguments.priority,
-                access=access,
-            )
+            if name == "propose_ticket":
+                return await self.proposal_service.create_proposal(
+                    subject=arguments.subject,
+                    description=arguments.description,
+                    service_id=arguments.service_id,
+                    priority=arguments.priority,
+                    access=access,
+                )
 
-        raise ToolExecutionError("Tool is not allowed")
+            if name == "remember_fact":
+                return await self.memory_service.save(arguments.content, access)
+
+            if name == "recall_memory":
+                return {"results": await self.memory_service.search(arguments.query, access)}
+
+            raise ToolExecutionError("Tool is not allowed")

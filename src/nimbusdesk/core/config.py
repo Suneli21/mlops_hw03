@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import AliasChoices, Field
 
 
 class Settings(BaseSettings):
@@ -8,7 +9,6 @@ class Settings(BaseSettings):
     app_name: str = "NimbusDesk AI Support"
     environment: str = "development"
 
-  
     database_url: str = "postgresql+asyncpg://nimbusdesk:nimbusdesk@localhost:5432/nimbusdesk"
     qdrant_url: str = "http://localhost:6333"
     qdrant_api_key: str | None = None
@@ -24,24 +24,44 @@ class Settings(BaseSettings):
     llm_temperature: float = 0.0
     llm_max_output_tokens: int = 1200
 
-    
-    embedding_model: str = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+    embedding_model: str = "intfloat/multilingual-e5-small"
     embedding_dimension: int = 384
 
-   
     rag_collection: str = "nimbusdesk_knowledge"
     rag_top_k: int = 5
-    rag_score_threshold: float = 0.35
+    rag_score_threshold: float = 0.30
     rag_max_context_chars: int = 12000
 
-    
+    memory_collection: str = "nimbusdesk_memory"
+    memory_top_k: int = 5
+
     agent_max_steps: int = 6
     agent_max_tool_calls: int = 8
+    agent_max_llm_calls: int = 8
     agent_max_conversation_messages: int = 30
+    agent_timeout_seconds: float = 90.0
 
-    
     request_timeout: float = 90.0
     max_request_body_bytes: int = 50000
+
+    auth_tokens_raw: str = Field(default="", validation_alias=AliasChoices("AUTH_TOKENS", "AUTH_TOKENS_RAW"))
+
+    otel_enabled: bool = False
+    otel_endpoint: str = "http://phoenix:6006/v1/traces"
+
+    @property
+    def auth_tokens(self) -> dict[str, dict]:
+        result: dict[str, dict] = {}
+        for chunk in self.auth_tokens_raw.split(","):
+            chunk = chunk.strip()
+            if not chunk:
+                continue
+            parts = chunk.split(":")
+            if len(parts) != 4:
+                continue
+            token, tenant_id, user_id, role = parts
+            result[token] = {"tenant_id": tenant_id, "user_id": user_id, "role": role}
+        return result
 
 
 @lru_cache

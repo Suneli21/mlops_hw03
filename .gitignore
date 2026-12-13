@@ -234,3 +234,5 @@ artifacts/*
 .DS_Store
 Thumbs.db
 *.py[cod]
+
+.auth_tokens
