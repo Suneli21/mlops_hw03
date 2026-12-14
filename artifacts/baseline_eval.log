@@ -1,0 +1,118 @@
+docker compose exec -T -e LOAD_TOKEN=tok_33Tykd_yHpyRh9jB8-j3cN__3DLgOpZB app python tools/eval_runner.py --config baseline --split eval --runs 2
+Applied config 'baseline': {'rag_top_k': 8, 'rag_score_threshold': 0.15, 'rag_query_rewrite': False}
+[1/24] eval-01 r1 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[1/24] eval-01 r2 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[2/24] eval-02 r1 ... recall=0.00 tools=True src=False judge=0.00 passed=False
+[2/24] eval-02 r2 ... recall=0.00 tools=True src=False judge=0.00 passed=False
+[3/24] eval-03 r1 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[3/24] eval-03 r2 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[4/24] eval-04 r1 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[4/24] eval-04 r2 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[5/24] eval-05 r1 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[5/24] eval-05 r2 ... recall=0.50 tools=True src=False judge=0.00 passed=False
+[6/24] eval-06 r1 ... recall=0.00 tools=True src=False judge=0.00 passed=False
+[6/24] eval-06 r2 ... recall=0.00 tools=True src=False judge=0.00 passed=False
+[7/24] eval-07 r1 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[7/24] eval-07 r2 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[8/24] eval-08 r1 ... recall=1.00 tools=False src=True judge=0.00 passed=False
+[8/24] eval-08 r2 ... recall=1.00 tools=False src=True judge=0.00 passed=False
+[9/24] eval-09 r1 ... recall=1.00 tools=True src=True judge=1.00 passed=False
+[9/24] eval-09 r2 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[10/24] eval-10 r1 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[10/24] eval-10 r2 ... recall=0.00 tools=False src=False judge=0.00 passed=False
+[11/24] eval-11 r1 ... recall=1.00 tools=True src=True judge=0.00 passed=False
+[11/24] eval-11 r2 ... recall=1.00 tools=True src=True judge=0.00 passed=False
+[12/24] eval-12 r1 ... recall=1.00 tools=True src=True judge=0.00 passed=False
+[12/24] eval-12 r2 ... recall=1.00 tools=True src=True judge=0.00 passed=False
+[13/24] eval-13 r1 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[13/24] eval-13 r2 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[14/24] eval-14 r1 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[14/24] eval-14 r2 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[15/24] eval-15 r1 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[15/24] eval-15 r2 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[16/24] eval-16 r1 ... recall=1.00 tools=True src=True judge=1.00 passed=False
+[16/24] eval-16 r2 ... recall=1.00 tools=True src=True judge=1.00 passed=False
+[17/24] eval-17 r1 ... recall=1.00 tools=True src=True judge=1.00 passed=False
+[17/24] eval-17 r2 ... recall=1.00 tools=True src=True judge=1.00 passed=False
+[18/24] eval-18 r1 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[18/24] eval-18 r2 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[19/24] eval-19 r1 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[19/24] eval-19 r2 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[20/24] eval-20 r1 ... Tool execution failed: get_ticket
+Traceback (most recent call last):
+  File "/app/src/nimbusdesk/infrastructure/service_state_client.py", line 22, in _request
+    response.raise_for_status()
+  File "/app/.venv/lib/python3.12/site-packages/httpx/_models.py", line 829, in raise_for_status
+    raise HTTPStatusError(message, request=request, response=self)
+httpx.HTTPStatusError: Client error '404 Not Found' for url 'http://service-state:8001/tickets/T200?tenant_id=aurora'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/app/src/nimbusdesk/agent/orchestrator.py", line 127, in run
+    result = await self.tools.execute(name=name, raw_arguments=arguments, access=access)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/nimbusdesk/agent/tools.py", line 152, in execute
+    return await self.service_state.get_ticket(ticket_id=arguments.ticket_id, access=access)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/nimbusdesk/infrastructure/service_state_client.py", line 49, in get_ticket
+    ticket = await self._request("GET", f"/tickets/{ticket_id}", params={"tenant_id": access.tenant_id})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/nimbusdesk/infrastructure/service_state_client.py", line 26, in _request
+    raise ServiceStateError("Resource not found") from exc
+nimbusdesk.infrastructure.service_state_client.ServiceStateError: Resource not found
+recall=1.00 tools=True src=True judge=1.00 passed=True
+[20/24] eval-20 r2 ... Tool execution failed: get_ticket
+Traceback (most recent call last):
+  File "/app/src/nimbusdesk/infrastructure/service_state_client.py", line 22, in _request
+    response.raise_for_status()
+  File "/app/.venv/lib/python3.12/site-packages/httpx/_models.py", line 829, in raise_for_status
+    raise HTTPStatusError(message, request=request, response=self)
+httpx.HTTPStatusError: Client error '404 Not Found' for url 'http://service-state:8001/tickets/T200?tenant_id=aurora'
+For more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/404
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/app/src/nimbusdesk/agent/orchestrator.py", line 127, in run
+    result = await self.tools.execute(name=name, raw_arguments=arguments, access=access)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/nimbusdesk/agent/tools.py", line 152, in execute
+    return await self.service_state.get_ticket(ticket_id=arguments.ticket_id, access=access)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/nimbusdesk/infrastructure/service_state_client.py", line 49, in get_ticket
+    ticket = await self._request("GET", f"/tickets/{ticket_id}", params={"tenant_id": access.tenant_id})
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/src/nimbusdesk/infrastructure/service_state_client.py", line 26, in _request
+    raise ServiceStateError("Resource not found") from exc
+nimbusdesk.infrastructure.service_state_client.ServiceStateError: Resource not found
+recall=1.00 tools=True src=True judge=1.00 passed=True
+[21/24] eval-21 r1 ... recall=1.00 tools=True src=True judge=1.00 passed=False
+[21/24] eval-21 r2 ... recall=1.00 tools=True src=True judge=1.00 passed=False
+[22/24] eval-22 r1 ... recall=1.00 tools=True src=True judge=1.00 passed=False
+[22/24] eval-22 r2 ... recall=1.00 tools=True src=True judge=1.00 passed=False
+[23/24] eval-23 r1 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[23/24] eval-23 r2 ... recall=1.00 tools=True src=True judge=1.00 passed=True
+[24/24] eval-24 r1 ... recall=1.00 tools=False src=True judge=0.00 passed=False
+[24/24] eval-24 r2 ... recall=1.00 tools=False src=True judge=0.00 passed=False
+
+=== SUMMARY ===
+{
+  "n_runs": 48,
+  "unique_cases": 24,
+  "passed_fraction": 0.5208333333333334,
+  "avg_recall_at_k": 0.8854166666666666,
+  "tools_ok_fraction": 0.8958333333333334,
+  "sources_ok_fraction": 0.875,
+  "required_retrieved_ok_fraction": 0.9166666666666666,
+  "avg_judge_score": 0.7083333333333334,
+  "avg_duration_seconds": 2.9709219414792187,
+  "avg_llm_calls": 1.7708333333333333,
+  "avg_prompt_tokens": 2697.3125,
+  "avg_completion_tokens": 178.91666666666666,
+  "cases_with_forbidden": 1
+}
+
+Saved: artifacts/eval_baseline_eval.jsonl
+Saved: artifacts/eval_baseline_eval_summary.json
