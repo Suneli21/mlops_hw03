@@ -19,6 +19,9 @@ class AgentResult:
     sources: list[dict[str, Any]] = field(default_factory=list)
     tool_calls: list[dict[str, Any]] = field(default_factory=list)
     steps: int = 0
+    llm_calls: int = 0
+    prompt_tokens: int = 0
+    completion_tokens: int = 0
 
 
 class AgentError(RuntimeError):
@@ -61,6 +64,8 @@ class AgentOrchestrator:
 
             calls_used = 0
             llm_calls = 0
+            prompt_tokens = 0
+            completion_tokens = 0
             all_tool_calls: list[dict[str, Any]] = []
             sources: dict[tuple[str, int], dict[str, Any]] = {}
 
@@ -70,10 +75,13 @@ class AgentOrchestrator:
                     raise AgentError("LLM call limit exceeded")
 
                 try:
-                    response = await self.llm.complete(messages=messages, tools=TOOL_DEFINITIONS)
+                    response, usage = await self.llm.complete(messages=messages, tools=TOOL_DEFINITIONS)
                 except LLMError as exc:
-                    logger.error("LLM request failed: %r", exc)
-                    raise AgentError(f"The assistant is temporarily unavailable: {exc}") from exc
+                    logger.warning("LLM request failed: %s", exc)
+                    raise AgentError("The assistant is temporarily unavailable") from exc
+
+                prompt_tokens += usage.get("prompt_tokens", 0)
+                completion_tokens += usage.get("completion_tokens", 0)
 
                 content = response.get("content")
                 tool_calls = response.get("tool_calls") or []
@@ -84,8 +92,17 @@ class AgentOrchestrator:
                         raise AgentError("The model returned an empty answer")
                     root_span.set_attribute("agent.steps", step)
                     root_span.set_attribute("agent.llm_calls", llm_calls)
-                    
-                    return AgentResult(answer=answer, sources=list(sources.values()), tool_calls=all_tool_calls, steps=step)
+                    root_span.set_attribute("agent.prompt_tokens", prompt_tokens)
+                    root_span.set_attribute("agent.completion_tokens", completion_tokens)
+                    return AgentResult(
+                        answer=answer,
+                        sources=list(sources.values()),
+                        tool_calls=all_tool_calls,
+                        steps=step,
+                        llm_calls=llm_calls,
+                        prompt_tokens=prompt_tokens,
+                        completion_tokens=completion_tokens,
+                    )
 
                 messages.append({"role": "assistant", "content": content, "tool_calls": tool_calls})
 

@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime, timedelta, timezone
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from nimbusdesk.infrastructure.database import SessionFactory
 from nimbusdesk.infrastructure.models import TicketProposal
@@ -22,6 +22,16 @@ class TicketProposalService:
         now = datetime.now(timezone.utc)
 
         async with self.session_factory() as session:
+            await session.execute(
+                update(TicketProposal)
+                .where(
+                    TicketProposal.organization_id == access.tenant_id,
+                    TicketProposal.user_id == access.user_id,
+                    TicketProposal.status == "pending",
+                )
+                .values(status="superseded")
+            )
+
             proposal = TicketProposal(
                 id=proposal_id,
                 organization_id=access.tenant_id,
@@ -48,7 +58,7 @@ class TicketProposalService:
                 "priority": priority,
             },
             "confirmation_required": True,
-            "message": "Обращение пока не создано. Для создания подтвердите это предложение. Подтверждение действительно 15 минут."
+            "message": "Обращение пока не создано. Для создания подтвердите это предложение. Подтверждение действительно 15 минут.",
         }
 
     async def confirm_proposal(self, *, proposal_id: str, access: AccessContext) -> dict:
@@ -64,7 +74,7 @@ class TicketProposalService:
 
                 if proposal is None:
                     raise ProposalError("Proposal not found")
-
+                
                 if proposal.user_id != access.user_id or proposal.organization_id != access.tenant_id:
                     raise ProposalError("Proposal not found")
 
@@ -74,7 +84,10 @@ class TicketProposalService:
                         "ticket_id": proposal.ticket_id,
                         "created": False,
                     }
-
+                if proposal.status == "expired":
+                    raise ProposalError("Proposal has expired")
+                if proposal.status == "superseded":
+                    raise ProposalError("Proposal has been superseded by a newer proposal")
                 if proposal.status != "pending":
                     raise ProposalError("Proposal is no longer pending")
 
@@ -82,11 +95,6 @@ class TicketProposalService:
                 if proposal.expires_at <= now:
                     proposal.status = "expired"
                     await session.flush()
-                    expired = True
-                else:
-                    expired = False
-
-                if expired:
                     return {
                         "status": "expired",
                         "ticket_id": None,

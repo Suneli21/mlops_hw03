@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>NimbusDesk AI Support</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; display: grid; grid-template-columns: 260px 1fr 280px; height: 100vh; }
+  header { grid-column: 1 / -1; background: #111; color: #fff; padding: 10px 16px; display: flex; gap: 12px; align-items: center; }
+  header input { flex: 1; padding: 6px 10px; border: none; border-radius: 4px; }
+  aside, main { overflow-y: auto; padding: 12px; border-right: 1px solid #ddd; }
+  main { border-right: none; display: flex; flex-direction: column; }
+  #chat { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+  .msg { padding: 8px 12px; border-radius: 8px; max-width: 80%; white-space: pre-wrap; }
+  .user { background: #dbeafe; align-self: flex-end; }
+  .assistant { background: #f3f4f6; align-self: flex-start; }
+  .meta { font-size: 11px; color: #666; margin-top: 4px; }
+  button { cursor: pointer; padding: 6px 12px; border-radius: 4px; border: 1px solid #ccc; background: #fff; }
+  button.primary { background: #2563eb; color: #fff; border-color: #2563eb; }
+  #inputRow { display: flex; gap: 8px; margin-top: 8px; }
+  #input { flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 4px; }
+  ul { padding-left: 16px; margin: 4px 0; }
+  .conv { padding: 6px 8px; cursor: pointer; border-radius: 4px; }
+  .conv:hover, .conv.active { background: #eef; }
+</style>
+</head>
+<body>
+<header>
+  <strong>NimbusDesk</strong>
+  <input id="token" placeholder="Bearer token (например, tok-alice)" />
+  <button class="primary" onclick="connect()">Connect</button>
+</header>
+<aside>
+  <button class="primary" onclick="newConversation()">+ Новый диалог</button>
+  <h4>Диалоги</h4>
+  <div id="convs"></div>
+  <h4>Память</h4>
+  <div id="memories"></div>
+</aside>
+<main>
+  <div id="chat"></div>
+  <div id="inputRow">
+    <input id="input" placeholder="Сообщение..." />
+    <button class="primary" onclick="send()">Отправить</button>
+  </div>
+</main>
+<aside>
+  <h4>Подсказки</h4>
+  <p style="font-size:12px;color:#666">
+    Если агент предложит обращение, появится кнопка «Подтвердить» в сообщении.
+  </p>
+  <h4>Источники / инструменты</h4>
+  <div id="meta"></div>
+</aside>
+
+<script>
+let token = localStorage.getItem('token') || '';
+let currentConversation = null;
+document.getElementById('token').value = token;
+
+async function api(path, opts = {}) {
+  const r = await fetch(path, {
+    ...opts,
+    headers: {
+      'Authorization': 'Bearer ' + token,
+      'Content-Type': 'application/json',
+      ...(opts.headers || {}),
+    },
+  });
+  if (!r.ok) throw new Error(await r.text());
+  return r.json();
+}
+
+async function connect() {
+  token = document.getElementById('token').value.trim();
+  localStorage.setItem('token', token);
+  await loadConversations();
+  await loadMemories();
+}
+
+async function loadConversations() {
+  const list = await api('/api/v1/conversations');
+  const el = document.getElementById('convs');
+  el.innerHTML = '';
+  for (const c of list) {
+    const div = document.createElement('div');
+    div.className = 'conv' + (c.id === currentConversation ? ' active' : '');
+    div.textContent = c.title;
+    div.onclick = () => selectConversation(c.id);
+    el.appendChild(div);
+  }
+}
+
+async function loadMemories() {
+  const list = await api('/api/v1/memory');
+  const el = document.getElementById('memories');
+  el.innerHTML = '';
+  for (const m of list) {
+    const li = document.createElement('div');
+    li.style.fontSize = '12px';
+    li.textContent = '• ' + m.content;
+    el.appendChild(li);
+  }
+}
+
+async function newConversation() {
+  const c = await api('/api/v1/conversations', {
+    method: 'POST',
+    body: JSON.stringify({ title: 'Web chat' }),
+  });
+  currentConversation = c.id;
+  document.getElementById('chat').innerHTML = '';
+  document.getElementById('meta').innerHTML = '';
+  await loadConversations();
+}
+
+async function selectConversation(id) {
+  currentConversation = id;
+  const msgs = await api(`/api/v1/conversations/${id}/messages`);
+  const chat = document.getElementById('chat');
+  chat.innerHTML = '';
+  for (const m of msgs) {
+    addMessage(m.role, m.content);
+  }
+  await loadConversations();
+}
+
+function addMessage(role, content, meta) {
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = 'msg ' + (role === 'user' ? 'user' : 'assistant');
+  div.textContent = content;
+  if (meta) {
+    const m = document.createElement('div');
+    m.className = 'meta';
+    m.textContent = meta;
+    div.appendChild(m);
+  }
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+async function send() {
+  const input = document.getElementById('input');
+  const text = input.value.trim();
+  if (!text) return;
+  if (!currentConversation) await newConversation();
+  input.value = '';
+  addMessage('user', text);
+  const assistantDiv = addMessage('assistant', '…');
+
+  try {
+    const r = await fetch(`/api/v1/conversations/${currentConversation}/chat/sync`, {
+      method: 'POST',
+      headers: { 'Authorization': 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: text }),
+    });
+    const data = await r.json();
+    assistantDiv.textContent = data.answer;
+    const meta = document.createElement('div');
+    meta.className = 'meta';
+    const srcs = (data.sources || []).map(s => `${s.document_id} v${s.version}`).join(', ');
+    const tools = (data.tool_calls || []).map(t => t.name).join(', ');
+    meta.textContent = `Источники: ${srcs || '—'} | Инструменты: ${tools || '—'}`;
+    assistantDiv.appendChild(meta);
+
+    // Кнопка подтверждения, если агент предложил обращение
+    for (const tc of (data.tool_calls || [])) {
+      if (tc.name === 'propose_ticket' && tc.result && tc.result.proposal_id) {
+        const btn = document.createElement('button');
+        btn.className = 'primary';
+        btn.style.marginTop = '8px';
+        btn.textContent = `Подтвердить обращение ${tc.result.proposal_id}`;
+        btn.onclick = async () => {
+          btn.disabled = true;
+          const res = await fetch(`/api/v1/proposals/${tc.result.proposal_id}/confirm`, {
+            method: 'POST',
+            headers: { 'Authorization': 'Bearer ' + token },
+          });
+          const j = await res.json();
+          btn.textContent = j.status === 'confirmed'
+            ? `Создано: ${j.ticket_id}`
+            : `Статус: ${j.status}`;
+        };
+        assistantDiv.appendChild(btn);
+      }
+    }
+  } catch (e) {
+    assistantDiv.textContent = 'Ошибка: ' + e.message;
+  }
+}
+
+document.getElementById('input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+});
+</script>
+</body>
+</html>

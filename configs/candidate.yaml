@@ -1,0 +1,4 @@
+# Candidate: включаем переписывание поискового запроса через LLM.
+rag_top_k: 8
+rag_score_threshold: 0.15
+rag_query_rewrite: true

@@ -28,9 +28,11 @@ class Settings(BaseSettings):
     embedding_dimension: int = 384
 
     rag_collection: str = "nimbusdesk_knowledge"
-    rag_top_k: int = 5
-    rag_score_threshold: float = 0.30
+    rag_top_k: int = 8
+    rag_score_threshold: float = 0.15
     rag_max_context_chars: int = 12000
+    rag_query_rewrite: bool = False
+    rag_rewrite_prompt: str = "Ты помогаешь искать в базе знаний NimbusDesk. Перепиши вопрос пользователя в короткий поисковый запрос на русском, сохранив ключевые термины и сущности. Верни ТОЛЬКО переписанный запрос, без объяснений и кавычек."
 
     memory_collection: str = "nimbusdesk_memory"
     memory_top_k: int = 5

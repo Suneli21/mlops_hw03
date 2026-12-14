@@ -19,6 +19,7 @@ def create_agent_dependencies(service_state, proposal_service) -> dict:
         service_state=service_state,
         proposal_service=proposal_service,
         memory_service=memory_service,
+        llm=llm,
     )
     orchestrator = AgentOrchestrator(llm=llm, tools=tools)
     return {

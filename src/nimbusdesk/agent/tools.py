@@ -14,7 +14,7 @@ from nimbusdesk.agent.tool_schemas import (
 from nimbusdesk.infrastructure.tracing import get_tracer
 from nimbusdesk.rag.schemas import AccessContext
 from nimbusdesk.rag.vector_store import KnowledgeVectorStore
-
+from nimbusdesk.core.config import settings
 
 ToolHandler = Callable[[Any, AccessContext], Awaitable[dict[str, Any]]]
 
@@ -84,11 +84,12 @@ class ToolExecutionError(RuntimeError):
 
 
 class ToolRegistry:
-    def __init__(self, vector_store: KnowledgeVectorStore, service_state: Any, proposal_service: Any, memory_service: Any) -> None:
+    def __init__(self, vector_store: KnowledgeVectorStore, service_state: Any, proposal_service: Any, memory_service: Any, llm: Any = None) -> None:
         self.vector_store = vector_store
         self.service_state = service_state
         self.proposal_service = proposal_service
         self.memory_service = memory_service
+        self.llm = llm
         self.schemas = {
             "search_knowledge": SearchKnowledgeInput,
             "get_account": GetAccountInput,
@@ -98,6 +99,22 @@ class ToolRegistry:
             "remember_fact": RememberFactInput,
             "recall_memory": RecallMemoryInput,
         }
+
+    async def _rewrite_query(self, query: str) -> str:
+        if not settings.rag_query_rewrite or self.llm is None:
+            return query
+        try:
+            message, _ = await self.llm.complete(messages=[
+                {"role": "system", "content": settings.rag_rewrite_prompt},
+                {"role": "user", "content": query},
+            ])
+            rewritten = (message.get("content") or "").strip()
+            if 3 <= len(rewritten) <= 500:
+                return rewritten
+        except Exception:
+            pass
+        return query
+
 
     async def execute(self, name: str, raw_arguments: str, access: AccessContext) -> dict[str, Any]:
         schema = self.schemas.get(name)
@@ -115,9 +132,14 @@ class ToolRegistry:
             span.set_attribute("tool.tenant_id", access.tenant_id)
 
             if name == "search_knowledge":
-                results = await self.vector_store.search(query=arguments.query, access=access)
-                payload = {"results": [item.model_dump() for item in results]}
+                query_used = await self._rewrite_query(arguments.query)
+                results = await self.vector_store.search(query=query_used, access=access)
+                payload = {
+                    "results": [item.model_dump() for item in results],
+                    "query_used": query_used,
+                }
                 span.set_attribute("tool.results_count", len(results))
+                span.set_attribute("tool.query_rewritten", query_used != arguments.query)
                 return payload
 
             if name == "get_account":

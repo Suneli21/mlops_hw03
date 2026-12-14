@@ -46,11 +46,30 @@ class StateStorage:
                 file.flush()
                 os.fsync(file.fileno())
 
+            os.chmod(temp_path, 0o666)
+
+            if self.path.exists():
+                last_good = self.path.with_suffix(self.path.suffix + ".last_good")
+                try:
+                    with self.path.open("r", encoding="utf-8") as src:
+                        json.load(src)
+                    last_good.write_bytes(self.path.read_bytes())
+                    os.chmod(last_good, 0o666 & ~self._get_umask())
+                except Exception:
+                    pass
+
             os.replace(temp_path, self.path)
         except Exception:
             if temp_path is not None:
                 temp_path.unlink(missing_ok=True)
             raise
+    
+    @staticmethod
+    def _get_umask() -> int:
+        import os as _os
+        current = _os.umask(0)
+        _os.umask(current)
+        return current
 
     def identity(self, user_id: str):
         with self._lock:

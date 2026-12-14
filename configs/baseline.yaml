@@ -1,0 +1,4 @@
+# Baseline: без переписывания запроса перед RAG.
+rag_top_k: 8
+rag_score_threshold: 0.15
+rag_query_rewrite: false

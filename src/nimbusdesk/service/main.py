@@ -1,16 +1,20 @@
+import copy
 from contextlib import asynccontextmanager
-from typing import Literal
 from fastapi import FastAPI, Header, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
+from typing import Literal
 from nimbusdesk.service.config import service_settings
 from nimbusdesk.service.storage import IdempotencyConflictError, StateStorage
 
 storage = StateStorage(service_settings.data_file)
+_initial_state: dict | None = None
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    global _initial_state
     storage.load()
+    _initial_state = copy.deepcopy(storage.state)
     yield
 
 
@@ -19,13 +23,21 @@ app = FastAPI(title="NimbusDesk Service State API", version="1.0.0", lifespan=li
 
 class TicketCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
     user_id: str = Field(min_length=1, max_length=100)
     tenant_id: str = Field(min_length=1, max_length=100)
     service_id: str = Field(min_length=1, max_length=100)
     subject: str = Field(min_length=3, max_length=200)
     description: str = Field(min_length=5, max_length=5000)
     priority: Literal["P1", "P2", "P3"] = "P3"
+
+
+@app.post("/admin/reset")
+async def admin_reset():
+    if _initial_state is not None:
+        with storage._lock:
+            storage.state = copy.deepcopy(_initial_state)
+            storage._save()
+    return {"status": "reset"}
 
 
 @app.get("/health")
@@ -73,5 +85,10 @@ async def create_ticket(request: TicketCreateRequest, idempotency_key: str = Hea
         raise HTTPException(409, str(exc)) from exc
     except ValueError as exc:
         raise HTTPException(422, str(exc)) from exc
-
     return {"ticket": ticket, "created": created}
+
+@app.get("/admin/snapshot")
+async def admin_snapshot():
+    with storage._lock:
+        tickets = copy.deepcopy(storage.state.get("tickets", []))
+    return {"tickets": tickets, "ticket_count": len(tickets)}
