@@ -37,7 +37,7 @@ class Settings(BaseSettings):
     memory_collection: str = "nimbusdesk_memory"
     memory_top_k: int = 5
 
-    agent_max_steps: int = 6
+    agent_max_steps: int = 8
     agent_max_tool_calls: int = 8
     agent_max_llm_calls: int = 8
     agent_max_conversation_messages: int = 30

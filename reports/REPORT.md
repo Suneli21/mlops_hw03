@@ -2,7 +2,38 @@
 
 ## 1. Запуск и воспроизведение
 
-Автор, commit, команды, оборудование, версии компонентов. Провайдер и модель, необходимые возможности, ограничения квот. Секреты не включать.
+**Автор:** Гусманова Э.Э.
+
+**Оборудование:** WSL2 (Windows 11), NVIDIA RTX 5070 Ti 16 GB VRAM, 32 GB RAM
+
+Основные команды для запуска и прогона тестов:
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+make health
+make seed
+make test
+make eval CONFIG=baseline SPLIT=eval RUNS=2
+make eval CONFIG=candidate SPLIT=eval RUNS=2
+make load CONFIG=baseline CONCURRENCY=1
+make load CONFIG=baseline CONCURRENCY=4
+make load CONFIG=baseline CONCURRENCY=8
+```
+
+Необходимо вписать AUTH_TOKENS в .env. Это можно сделать 2 командами:
+
+```bash
+python3 tools/generate_tokens.py | tee .auth_tokens
+grep '^AUTH_TOKENS=' .auth_tokens >> .env
+```
+
+**Провайдер и модель, необходимые возможности, ограничения квот:** модель `qwen2.5:14b`, разворачивается локально через Ollama. Единственное ограничение - доступная память на устройстве.
+
+**Embeddings:** FastEmbed `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`, 384 dim
+ 
+ 
+**Версии:** Python 3.12, FastAPI, SQLAlchemy 2.x async, PostgreSQL 16.6, Qdrant 1.13.6, Phoenix (arizephoenix/phoenix:latest), Ollama latest
 
 ## 2. Контракты и решения
 
