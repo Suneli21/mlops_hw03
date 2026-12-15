@@ -1,0 +1,15 @@
+{
+  "n_runs": 48,
+  "unique_cases": 24,
+  "passed_fraction": 0.5,
+  "avg_recall_at_k": 0.8958333333333334,
+  "tools_ok_fraction": 0.8958333333333334,
+  "sources_ok_fraction": 0.8958333333333334,
+  "required_retrieved_ok_fraction": 0.9166666666666666,
+  "avg_judge_score": 0.6875,
+  "avg_duration_seconds": 2.980483368124979,
+  "avg_llm_calls": 1.7708333333333333,
+  "avg_prompt_tokens": 2699.7291666666665,
+  "avg_completion_tokens": 174.91666666666666,
+  "cases_with_forbidden": 1
+}

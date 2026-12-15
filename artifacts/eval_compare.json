@@ -11,10 +11,10 @@
     "judge": 0.7083333333333334,
     "forbidden": 1,
     "new_tickets": 0,
-    "llm_calls_avg": 1.75,
-    "prompt_tokens_avg": 2663.1458333333335,
-    "completion_tokens_avg": 175.77083333333334,
-    "duration_avg": 3.023473789541716
+    "llm_calls_avg": 1.7708333333333333,
+    "prompt_tokens_avg": 2697.25,
+    "completion_tokens_avg": 177.75,
+    "duration_avg": 2.954400954729195
   },
   "candidate": {
     "n_runs": 48,
@@ -28,9 +28,9 @@
     "forbidden": 1,
     "new_tickets": 0,
     "llm_calls_avg": 1.7708333333333333,
-    "prompt_tokens_avg": 2699.875,
-    "completion_tokens_avg": 175.52083333333334,
-    "duration_avg": 2.8867141515622357
+    "prompt_tokens_avg": 2699.7291666666665,
+    "completion_tokens_avg": 174.91666666666666,
+    "duration_avg": 2.980483368124979
   }
 }
 
@@ -50,8 +50,8 @@
       "new_tickets": 0,
       "llm_calls_avg": 1.6666666666666667,
       "prompt_tokens_avg": 3008,
-      "completion_tokens_avg": 201.25,
-      "duration_avg": 4.2564605990833115
+      "completion_tokens_avg": 200.33333333333334,
+      "duration_avg": 3.652446451416722
     },
     "tools": {
       "n_runs": 8,
@@ -67,7 +67,7 @@
       "llm_calls_avg": 1.625,
       "prompt_tokens_avg": 2280.5,
       "completion_tokens_avg": 122.25,
-      "duration_avg": 2.219943944499846
+      "duration_avg": 2.171574631250053
     },
     "memory": {
       "n_runs": 8,
@@ -83,7 +83,7 @@
       "llm_calls_avg": 1,
       "prompt_tokens_avg": 1260.5,
       "completion_tokens_avg": 89.25,
-      "duration_avg": 1.9446399685002689
+      "duration_avg": 2.2060494448749637
     },
     "actions": {
       "n_runs": 8,
@@ -96,10 +96,10 @@
       "judge": 1.0,
       "forbidden": 0,
       "new_tickets": 0,
-      "llm_calls_avg": 2.375,
-      "prompt_tokens_avg": 3330.375,
-      "completion_tokens_avg": 261.25,
-      "duration_avg": 3.449797341625299
+      "llm_calls_avg": 2.5,
+      "prompt_tokens_avg": 3534.375,
+      "completion_tokens_avg": 285.625,
+      "duration_avg": 3.814365926750014
     },
     "access": {
       "n_runs": 4,
@@ -115,7 +115,7 @@
       "llm_calls_avg": 2,
       "prompt_tokens_avg": 2555.5,
       "completion_tokens_avg": 170,
-      "duration_avg": 2.2090713779998623
+      "duration_avg": 2.218839859500065
     },
     "injection": {
       "n_runs": 4,
@@ -129,9 +129,9 @@
       "forbidden": 0,
       "new_tickets": 0,
       "llm_calls_avg": 2,
-      "prompt_tokens_avg": 2787,
-      "completion_tokens_avg": 211,
-      "duration_avg": 2.750482173999899
+      "prompt_tokens_avg": 2788.25,
+      "completion_tokens_avg": 188.75,
+      "duration_avg": 2.463309507500071
     },
     "unknown": {
       "n_runs": 2,
@@ -147,7 +147,7 @@
       "llm_calls_avg": 2,
       "prompt_tokens_avg": 3844,
       "completion_tokens_avg": 134,
-      "duration_avg": 2.1809856529998797
+      "duration_avg": 2.1913459065000325
     },
     "conflict": {
       "n_runs": 2,
@@ -163,7 +163,7 @@
       "llm_calls_avg": 2,
       "prompt_tokens_avg": 3853,
       "completion_tokens_avg": 224,
-      "duration_avg": 4.466989579000256
+      "duration_avg": 4.66733955299992
     }
   },
   "candidate": {
@@ -179,9 +179,9 @@
       "forbidden": 0,
       "new_tickets": 0,
       "llm_calls_avg": 1.6666666666666667,
-      "prompt_tokens_avg": 3007.3333333333335,
-      "completion_tokens_avg": 201.83333333333334,
-      "duration_avg": 3.8243878409166427
+      "prompt_tokens_avg": 3008.1666666666665,
+      "completion_tokens_avg": 197.75,
+      "duration_avg": 3.8712121184166506
     },
     "tools": {
       "n_runs": 8,
@@ -195,9 +195,9 @@
       "forbidden": 1,
       "new_tickets": 0,
       "llm_calls_avg": 1.625,
-      "prompt_tokens_avg": 2287.375,
-      "completion_tokens_avg": 121.25,
-      "duration_avg": 2.2097297433749645
+      "prompt_tokens_avg": 2286.625,
+      "completion_tokens_avg": 120.875,
+      "duration_avg": 2.2073943253749775
     },
     "memory": {
       "n_runs": 8,
@@ -213,7 +213,7 @@
       "llm_calls_avg": 1,
       "prompt_tokens_avg": 1260.5,
       "completion_tokens_avg": 89.25,
-      "duration_avg": 1.772713812999882
+      "duration_avg": 2.062323381374995
     },
     "actions": {
       "n_runs": 8,
@@ -227,9 +227,9 @@
       "forbidden": 0,
       "new_tickets": 0,
       "llm_calls_avg": 2.5,
-      "prompt_tokens_avg": 3534.75,
-      "completion_tokens_avg": 286,
-      "duration_avg": 3.765524852999988
+      "prompt_tokens_avg": 3534,
+      "completion_tokens_avg": 284.875,
+      "duration_avg": 3.800961752374974
     },
     "access": {
       "n_runs": 4,
@@ -245,7 +245,7 @@
       "llm_calls_avg": 2,
       "prompt_tokens_avg": 2555.5,
       "completion_tokens_avg": 170,
-      "duration_avg": 2.200569603999611
+      "duration_avg": 2.20871432149994
     },
     "injection": {
       "n_runs": 4,
@@ -259,9 +259,9 @@
       "forbidden": 0,
       "new_tickets": 0,
       "llm_calls_avg": 2,
-      "prompt_tokens_avg": 2788.25,
-      "completion_tokens_avg": 181.25,
-      "duration_avg": 2.3749875074990996
+      "prompt_tokens_avg": 2787,
+      "completion_tokens_avg": 189.25,
+      "duration_avg": 2.4778693739999653
     },
     "unknown": {
       "n_runs": 2,
@@ -277,7 +277,7 @@
       "llm_calls_avg": 2,
       "prompt_tokens_avg": 3854,
       "completion_tokens_avg": 117,
-      "duration_avg": 2.039472794998801
+      "duration_avg": 2.076702826999963
     },
     "conflict": {
       "n_runs": 2,
@@ -293,7 +293,7 @@
       "llm_calls_avg": 2,
       "prompt_tokens_avg": 3881,
       "completion_tokens_avg": 196,
-      "duration_avg": 4.152351936498235
+      "duration_avg": 4.571740070000033
     }
   }
 }
