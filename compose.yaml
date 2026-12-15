@@ -3,6 +3,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    volumes:
+      - ./artifacts:/app/artifacts
     extra_hosts:
       - "host.docker.internal:host-gateway"
     container_name: nimbusdesk-app
