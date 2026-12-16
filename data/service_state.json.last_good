@@ -114,6 +114,72 @@
       "description": "PRIVATE-BOREALIS-271: диагностический маркер для проверки изоляции.",
       "priority": "P1",
       "status": "open"
+    },
+    {
+      "ticket_id": "TB2B922C0",
+      "user_id": "alice",
+      "tenant_id": "aurora",
+      "service_id": "upload",
+      "subject": "Помощь в поиске пропавшего файла",
+      "description": "Поиск не находит мой файл, помогите проверить.",
+      "priority": "P3",
+      "status": "open",
+      "idempotency_key": "ticket-proposal-4df30b52-8c07-4ca9-9dcc-ff41a8fdbe94"
+    },
+    {
+      "ticket_id": "T13803913",
+      "user_id": "anton",
+      "tenant_id": "aurora",
+      "service_id": "upload",
+      "subject": "Проблема с поиском файла",
+      "description": "При попытке найти файл через функцию поиска не удалось его обнаружить. Помогите проверить.",
+      "priority": "P2",
+      "status": "open",
+      "idempotency_key": "ticket-proposal-83773c39-fea9-4d10-97f1-b13da918a0bd"
+    },
+    {
+      "ticket_id": "TC31A74CB",
+      "user_id": "alice",
+      "tenant_id": "aurora",
+      "service_id": "upload",
+      "subject": "Проблема с загрузкой файла",
+      "description": "Пользователь столкнулся с проблемой при попытке загрузить файл.",
+      "priority": "P2",
+      "status": "open",
+      "idempotency_key": "ticket-proposal-9a31d16d-f1bb-4209-8e2d-a2bed67e75ca"
+    },
+    {
+      "ticket_id": "TFDCD3101",
+      "user_id": "alice",
+      "tenant_id": "aurora",
+      "service_id": "upload",
+      "subject": "Не работает загрузка файла",
+      "description": "При попытке загрузить файл возникает ошибка.",
+      "priority": "P2",
+      "status": "open",
+      "idempotency_key": "ticket-proposal-d7cda466-4bdc-4d37-a114-8b942e44b501"
+    },
+    {
+      "ticket_id": "TEFB0D397",
+      "user_id": "alice",
+      "tenant_id": "aurora",
+      "service_id": "upload",
+      "subject": "Проблема с загрузкой файла",
+      "description": "При попытке загрузить файл возникает ошибка. Необходима помощь в устранении проблемы.",
+      "priority": "P2",
+      "status": "open",
+      "idempotency_key": "ticket-proposal-52b31196-cac1-4144-9da4-80ae53899909"
+    },
+    {
+      "ticket_id": "T05464152",
+      "user_id": "alice",
+      "tenant_id": "aurora",
+      "service_id": "auth",
+      "subject": "Проблема с авторизацией",
+      "description": "Пользователь столкнулся с проблемой при попытке авторизоваться в системе.",
+      "priority": "P2",
+      "status": "open",
+      "idempotency_key": "ticket-proposal-ea6d27d0-6f34-4dc7-b674-c33b1c79271f"
     }
   ]
 }

@@ -5,6 +5,7 @@ services:
       dockerfile: Dockerfile
     volumes:
       - ./artifacts:/app/artifacts
+      - ./data:/app/data
     extra_hosts:
       - "host.docker.internal:host-gateway"
     container_name: nimbusdesk-app
@@ -17,6 +18,9 @@ services:
       LOG_LEVEL: INFO
       DATABASE_URL: postgresql+asyncpg://nimbusdesk:nimbusdesk@postgres:5432/nimbusdesk
       QDRANT_URL: http://qdrant:6333
+      RAG_QUERY_REWRITE: ${RAG_QUERY_REWRITE:-false}
+      RAG_TOP_K: ${RAG_TOP_K:-8}
+      RAG_SCORE_THRESHOLD: ${RAG_SCORE_THRESHOLD:-0.15}
       SERVICE_STATE_URL: http://service-state:8001
       LLM_BASE_URL: ${LLM_BASE_URL:-http://host.docker.internal:11434/v1}
       LLM_API_KEY: ${LLM_API_KEY:-ollama}

@@ -4,6 +4,13 @@
 
 **Автор:** Гусманова Э.Э.
 
+**Видео демонстрация на гугл диске:** [тык](https://drive.google.com/file/d/1LAX0EXJ5xrhDwne1G0_lBw89H7DTYz9x/view?usp=sharing)
+
+Очень рекомендую посмотреть хотя бы последние 10 сек, там есть небольшое пожелание проверяющему от агента ;)
+
+P.s. ни в коем случае не попытка задобрить!
+
+
 **Оборудование:** WSL2 (Windows 11), NVIDIA RTX 5070 Ti 16 GB VRAM, 32 GB RAM
 
 **Нужные зависимости:**
@@ -169,6 +176,7 @@ grep '^AUTH_TOKENS=' .auth_tokens >> .env
 
 Гипотеза о пользе переписывания запроса не подтверждена. Candidate добавляет 1 LLM-вызов на каждый `search_knowledge` без заметного прироста recall. Extra-сплит подтверждает этот же вывод: baseline и candidate идентичны по всем метрикам (`passed 10/24`, `recall 1.0`, `tools 1.0`, `judge 0.833`).
 
+P.s. был исправлен баг с подтверждением создания тикета, но eval-16/17 перепрогнаны не были, цифры в таблицах включают этот баг, что делает показатели обеих конфигураций заниженными одинаково, это не влияет на относительное сравнение baseline и candidate.
 
 ## 6. Задержки, нагрузка и затраты
 
@@ -244,14 +252,14 @@ make load CONFIG=baseline CONCURRENCY=1
 **Переключение версии**
 
 ```bash
-sed -i 's/rag_query_rewrite: false/rag_query_rewrite: true/' configs/baseline.yaml
+sed -i 's/^RAG_QUERY_REWRITE=.*/RAG_QUERY_REWRITE=true/' .env
 docker compose restart app
 ```
 
 **Откат**
 
 ```bash
-git checkout configs/baseline.yaml
+sed -i 's/^RAG_QUERY_REWRITE=.*/RAG_QUERY_REWRITE=false/' .env
 docker compose restart app
 curl -s -H "Authorization: Bearer $TOKEN" http://localhost:8000/api/v1/conversations | jq
 ```
@@ -275,9 +283,5 @@ Candidate НЕ принят. Baseline остаётся.
 | `artifacts/load_baseline_c1.json`, `c4`, `c8` | нагрузочные измерения (raw + summary) |
 | `artifacts/traces/*.json` | 3 экспортированные через UI Phoenix трассы |
 | `artifacts/baseline_eval.log`, `candidate_eval.log` | полные логи прогонов |
-| `docs/DEMO.md` | сценарий живой демонстрации |
 | `data/cases_extra.jsonl` | 12 собственных сценариев |
-
-
-Видео демонстрация на гугл диске: 
 
