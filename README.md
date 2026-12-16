@@ -1,3 +1,7 @@
+**ОТЧЁТ ЛЕЖИТ ТУТ:** [REPORT.md](reports/REPORT.md).
+
+---
+
 # ML Ops · ДЗ 3 · LLM-агент поддержки
 
 Основное условие: [ASSIGNMENT.md](ASSIGNMENT.md).
