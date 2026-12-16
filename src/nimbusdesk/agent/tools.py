@@ -152,6 +152,19 @@ class ToolRegistry:
                 return await self.service_state.get_ticket(ticket_id=arguments.ticket_id, access=access)
 
             if name == "propose_ticket":
+                try:
+                    await self.service_state.get_service_status(service_id=arguments.service_id, access=access)
+                except Exception:
+                    valid: list[str] = []
+                    try:
+                        snapshot = await self.service_state._request("GET", "/admin/snapshot")
+                        valid = sorted({t.get("service_id") for t in snapshot.get("tickets", []) if t.get("service_id")})
+                    except Exception:
+                        pass
+                    return {
+                        "error": f"service_id '{arguments.service_id}' not found for your region. Call get_service_status with one of the valid ids (typically 'auth', 'upload', 'files').",
+                        "valid_service_ids_hint": valid,
+                    }
                 return await self.proposal_service.create_proposal(
                     subject=arguments.subject,
                     description=arguments.description,

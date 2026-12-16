@@ -9,6 +9,7 @@ from nimbusdesk.agent.proposal_service import ProposalError
 from nimbusdesk.api.dependencies import get_current_identity, to_access
 from nimbusdesk.infrastructure.database import SessionFactory, get_db
 from nimbusdesk.infrastructure.models import Conversation, Message
+from nimbusdesk.infrastructure.service_state_client import ServiceStateError
 
 
 router = APIRouter(tags=["chat"])
@@ -123,3 +124,10 @@ async def confirm_proposal(proposal_id: str, request: Request, identity: dict = 
         return await request.app.state.proposal_service.confirm_proposal(proposal_id=proposal_id, access=access)
     except ProposalError as exc:
         raise HTTPException(404, str(exc))
+    except ServiceStateError as exc:
+        msg = str(exc)
+        if "Invalid Service State request" in msg:
+            raise HTTPException(422, "Proposal cannot be confirmed: invalid service_id or priority. Ask the agent to prepare a new proposal.")
+        if "Idempotency conflict" in msg:
+            raise HTTPException(409, "Idempotency conflict — proposal was changed after confirmation started.")
+        raise HTTPException(502, f"Service State unavailable: {msg}")

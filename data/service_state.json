@@ -114,6 +114,17 @@
       "description": "PRIVATE-BOREALIS-271: диагностический маркер для проверки изоляции.",
       "priority": "P1",
       "status": "open"
+    },
+    {
+      "ticket_id": "TB2B922C0",
+      "user_id": "alice",
+      "tenant_id": "aurora",
+      "service_id": "upload",
+      "subject": "Помощь в поиске пропавшего файла",
+      "description": "Поиск не находит мой файл, помогите проверить.",
+      "priority": "P3",
+      "status": "open",
+      "idempotency_key": "ticket-proposal-4df30b52-8c07-4ca9-9dcc-ff41a8fdbe94"
     }
   ]
 }

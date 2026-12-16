@@ -46,6 +46,9 @@ grep '^AUTH_TOKENS=' .auth_tokens >> .env
  
 **Версии:** Python 3.12, FastAPI, SQLAlchemy 2.x async, PostgreSQL 16.6, Qdrant 1.13.6, Phoenix (arizephoenix/phoenix:latest), Ollama latest, Docker latest, uv latest
 
+**Примечание:** system prompt (улучшение его структуры), веб страница, 12 extra сценариев и makefile были сгенерированы через Deepseek. Через него же были отформатированы таблицы для этого отчёта.
+
+
 ## 2. Контракты и решения
 
 **Хранилища**
@@ -276,5 +279,5 @@ Candidate НЕ принят. Baseline остаётся.
 | `data/cases_extra.jsonl` | 12 собственных сценариев |
 
 
-Видео демонстрация на гугл диске: будет позже
+Видео демонстрация на гугл диске: 
 
